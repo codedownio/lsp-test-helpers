@@ -8,6 +8,10 @@ import qualified Data.Text as T
 import Language.LSP.Protocol.Types
 import Test.Sandwich as Sandwich
 
+whenJust :: Applicative m => Maybe a -> (a -> m ()) -> m ()
+whenJust (Just x) f = f x
+whenJust Nothing _ = pure ()
+
 -- | Assert that text contains a substring
 textShouldContain :: MonadIO m => Text -> Text -> m ()
 textShouldContain haystack needle = 

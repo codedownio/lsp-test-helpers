@@ -15,6 +15,7 @@ import Language.LSP.Protocol.Capabilities
 import Language.LSP.Protocol.Lens as LSP hiding (diagnostics, hover, id, label, name, ranges)
 import Language.LSP.Test
 import Language.LSP.Test.Helpers.Types
+import Language.LSP.Test.Helpers.Util (whenJust)
 import System.FilePath
 import System.IO.Temp (createTempDirectory)
 import Test.Sandwich as Sandwich
@@ -108,7 +109,7 @@ withLspSession (LspSessionOptions {..}) session = do
            & lspSessionOptionsModifyClientCaps
 
   runSessionWithConfigCustomProcess modifyCp sessionConfig cp caps homeDir $ do
-    forM_ (lspConfigWorkspaceConfiguration lspSessionOptionsConfig) setConfig
+    whenJust (lspConfigWorkspaceConfiguration lspSessionOptionsConfig) setConfig
     session $ LspSessionInfo {
       lspSessionInfoHomeDir = homeDir
       , lspSessionInfoFileName = lspSessionOptionsInitialFileName
