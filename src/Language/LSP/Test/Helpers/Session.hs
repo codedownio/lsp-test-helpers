@@ -107,10 +107,12 @@ withLspSession (LspSessionOptions {..}) session = do
            & set (textDocument . _Just . semanticTokens . _Just . dynamicRegistration) (Just False)
            & lspSessionOptionsModifyClientCaps
 
-  runSessionWithConfigCustomProcess modifyCp sessionConfig cp caps homeDir $ session $ LspSessionInfo {
-    lspSessionInfoHomeDir = homeDir
-    , lspSessionInfoFileName = lspSessionOptionsInitialFileName
-    }
+  runSessionWithConfigCustomProcess modifyCp sessionConfig cp caps homeDir $ do
+    forM_ (lspConfigWorkspaceConfiguration lspSessionOptionsConfig) setConfig
+    session $ LspSessionInfo {
+      lspSessionInfoHomeDir = homeDir
+      , lspSessionInfoFileName = lspSessionOptionsInitialFileName
+      }
 
 handleSessionException :: MonadUnliftIO m => ExampleT ctx m a -> ExampleT ctx m a
 handleSessionException = handle (\(e :: SessionException) -> expectationFailure [i|LSP session failed with SessionException: #{e}|])
