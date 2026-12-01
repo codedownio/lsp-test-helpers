@@ -15,6 +15,7 @@ import Language.LSP.Protocol.Capabilities
 import Language.LSP.Protocol.Lens as LSP hiding (diagnostics, hover, id, label, name, ranges)
 import Language.LSP.Test
 import Language.LSP.Test.Helpers.Types
+import Language.LSP.Test.Helpers.Util (whenJust)
 import System.FilePath
 import System.IO.Temp (createTempDirectory)
 import Test.Sandwich as Sandwich
@@ -107,10 +108,12 @@ withLspSession (LspSessionOptions {..}) session = do
            & set (textDocument . _Just . semanticTokens . _Just . dynamicRegistration) (Just False)
            & lspSessionOptionsModifyClientCaps
 
-  runSessionWithConfigCustomProcess modifyCp sessionConfig cp caps homeDir $ session $ LspSessionInfo {
-    lspSessionInfoHomeDir = homeDir
-    , lspSessionInfoFileName = lspSessionOptionsInitialFileName
-    }
+  runSessionWithConfigCustomProcess modifyCp sessionConfig cp caps homeDir $ do
+    whenJust (lspConfigWorkspaceConfiguration lspSessionOptionsConfig) setConfig
+    session $ LspSessionInfo {
+      lspSessionInfoHomeDir = homeDir
+      , lspSessionInfoFileName = lspSessionOptionsInitialFileName
+      }
 
 handleSessionException :: MonadUnliftIO m => ExampleT ctx m a -> ExampleT ctx m a
 handleSessionException = handle (\(e :: SessionException) -> expectationFailure [i|LSP session failed with SessionException: #{e}|])

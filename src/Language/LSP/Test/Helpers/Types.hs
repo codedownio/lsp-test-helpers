@@ -39,6 +39,7 @@ data LanguageServerConfig = LanguageServerConfig {
   , lspConfigArgs :: [Text]
   , lspConfigLanguageId :: Maybe LanguageKind
   , lspConfigInitializationOptions :: Maybe A.Object
+  , lspConfigWorkspaceConfiguration :: Maybe A.Object
   , lspConfigNotebookSuffix :: Text
   , lspConfigKernelName :: Maybe Text
   , lspConfigEnv :: Maybe (Map Text Text)
